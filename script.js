@@ -150,7 +150,6 @@
     return {
       text: cssVar('--edrys-text'),
       muted: cssVar('--edrys-muted'),
-      line: cssVar('--edrys-line'),
       sweep: cssVar('--edrys-error'),
       mono: cssVar('--edrys-mono') || 'monospace',
       series: [1, 2, 3, 4, 5, 6].map((i) => cssVar('--plot-' + i)),
@@ -162,6 +161,21 @@
     if (!(value > 0)) return 1
     const power = 10 ** Math.floor(Math.log10(value))
     return [1, 2, 5, 10].map((m) => m * power).find((s) => s >= value)
+  }
+
+  // Grid lines in the muted text colour: faint ones behind the data, strong ones for the
+  // axes and the outer ring.
+  const GRID_ALPHA = 0.4
+
+  function strokeGrid(ctx, c, strong, path) {
+    ctx.save()
+    ctx.lineWidth = 1
+    ctx.strokeStyle = c.muted
+    ctx.globalAlpha = strong ? 1 : GRID_ALPHA
+    ctx.beginPath()
+    path()
+    ctx.stroke()
+    ctx.restore()
   }
 
   function label(value, step) {
@@ -202,19 +216,22 @@
     const px = (n) => left + ((n - start) / (end - start)) * plotW
     const py = (v) => top + (1 - (v - yLow) / (yHigh - yLow)) * plotH
 
-    ctx.lineWidth = 1
-    ctx.strokeStyle = c.line
     ctx.fillStyle = c.muted
     ctx.textAlign = 'right'
     ctx.textBaseline = 'middle'
     for (const [y, text] of yLabels) {
       const yy = Math.round(py(y)) + 0.5
-      ctx.beginPath()
-      ctx.moveTo(left, yy)
-      ctx.lineTo(left + plotW, yy)
-      ctx.stroke()
+      strokeGrid(ctx, c, y === yLow, () => {
+        ctx.moveTo(left, yy)
+        ctx.lineTo(left + plotW, yy)
+      })
       ctx.fillText(text, left - 6, yy)
     }
+    const xx = Math.round(left) + 0.5
+    strokeGrid(ctx, c, true, () => {
+      ctx.moveTo(xx, top)
+      ctx.lineTo(xx, Math.round(py(yLow)) + 0.5)
+    })
     const xStep = niceStep((end - start) / Math.max(2, Math.floor(plotW / 80)))
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
@@ -265,26 +282,27 @@
       cy - d * scale * Math.sin((a * Math.PI) / 180),
     ]
 
-    ctx.lineWidth = 1
-    ctx.strokeStyle = c.line
     ctx.fillStyle = c.muted
     ctx.textAlign = 'center'
     ctx.textBaseline = 'top'
     for (let r = step; r <= radius + step / 1000; r += step) {
-      ctx.beginPath()
-      ctx.arc(cx, cy, r * scale, Math.PI, 2 * Math.PI)
-      ctx.stroke()
+      strokeGrid(ctx, c, r > radius - step / 1000, () => ctx.arc(cx, cy, r * scale, Math.PI, 2 * Math.PI))
       ctx.fillText(label(r, step), cx + r * scale, cy + 6)
       ctx.fillText(label(r, step), cx - r * scale, cy + 6)
+    }
+    // a fixed radarRange that is no multiple of the step still gets its outer ring
+    if (Math.abs(radius / step - Math.round(radius / step)) > 1e-6) {
+      strokeGrid(ctx, c, true, () => ctx.arc(cx, cy, radius * scale, Math.PI, 2 * Math.PI))
     }
     ctx.fillText('0', cx, cy + 6)
     ctx.textBaseline = 'middle'
     for (let a = 0; a <= 180; a += 30) {
       const [x, y] = at(a, radius)
-      ctx.beginPath()
-      ctx.moveTo(cx, cy)
-      ctx.lineTo(x, y)
-      ctx.stroke()
+      // 0° and 180° make the baseline
+      strokeGrid(ctx, c, a === 0 || a === 180, () => {
+        ctx.moveTo(cx, cy)
+        ctx.lineTo(x, y)
+      })
       const [lx, ly] = at(a, radius + 16 / scale)
       ctx.fillText(`${a}°`, lx, Math.min(ly, cy - 8))
     }
