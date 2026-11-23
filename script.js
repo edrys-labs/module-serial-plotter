@@ -42,17 +42,19 @@
       this.pending += text
       const payloads = []
       for (;;) {
-        const start = this.pending.indexOf(MARKER)
-        if (start < 0) {
+        const first = this.pending.indexOf(MARKER)
+        if (first < 0) {
           this.pending = markerStart(this.pending)
           break
         }
-        const end = this.pending.indexOf(END, start + MARKER.length)
+        const end = this.pending.indexOf(END, first + MARKER.length)
         if (end < 0) {
-          this.pending = this.pending.slice(start)
+          this.pending = this.pending.slice(first)
           if (this.pending.length > MAX_PENDING) this.pending = ''
           break
         }
+        // the last marker before the end: an earlier one is a cut-off sequence
+        const start = this.pending.lastIndexOf(MARKER, end)
         try {
           payloads.push(JSON.parse(this.pending.slice(start + MARKER.length, end)))
         } catch (error) {
@@ -76,7 +78,6 @@
 
   const data = {
     type: null, // 'line' or 'radar', from the payloads
-    running: false,
     stopped: false,
     receivedAt: 0,
     // line: name -> [[sample number, value], ...], in the order the names came
@@ -100,7 +101,6 @@
     const type = payload.type === 'radar' || payload.type === 'line' ? payload.type : null
     if (!type) return false
     if (payload.start || type !== data.type) reset(type)
-    data.running = !payload.stop
     data.stopped = !!payload.stop
     data.receivedAt = Date.now()
     const samples = Array.isArray(payload.samples) ? payload.samples : []
@@ -179,8 +179,10 @@
   }
 
   function label(value, step) {
+    // round off the error the tick loops add up; `|| 0` turns -0 into 0
+    const rounded = Math.round(value / step) * step || 0
     const digits = Math.max(0, -Math.floor(Math.log10(step)))
-    return value.toFixed(Math.min(digits, 6))
+    return rounded.toFixed(Math.min(digits, 6))
   }
 
   function drawLine(ctx, w, h, c, maxPoints) {
@@ -264,7 +266,8 @@
   function drawRadar(ctx, w, h, c, range) {
     const known = []
     data.radar.forEach((d, a) => d !== null && known.push([a, d]))
-    const reach = range || Math.max(1e-9, ...known.map(([, d]) => Math.abs(d)))
+    // all distances 0 (a sensor without echo) still gets a ring of 1
+    const reach = range || Math.max(...known.map(([, d]) => Math.abs(d))) || 1
     const step = niceStep(reach / 3)
     const radius = range || step * Math.ceil(reach / step)
 
@@ -328,7 +331,6 @@
 
   // ---- the page ----
 
-  const PILL = { wait: '', live: 'ok', idle: '', stopped: '' }
   const STATUS_TEXT = {
     wait: 'Waiting for data',
     live: 'Receiving',
@@ -355,7 +357,7 @@
     const pill = document.getElementById('status')
     const readout = document.getElementById('readout')
     const clear = document.getElementById('clear')
-    let dirty = true
+    let framePending = false
     let shownStatus = null
 
     function showEmpty() {
@@ -374,7 +376,7 @@
       const now = status()
       if (now === shownStatus) return
       shownStatus = now
-      pill.className = 'edrys-pill ' + PILL[now]
+      pill.className = 'edrys-pill' + (now === 'live' ? ' ok' : '')
       pill.textContent = STATUS_TEXT[now]
     }
 
@@ -403,7 +405,7 @@
     }
 
     function draw() {
-      dirty = false
+      framePending = false
       const dpr = window.devicePixelRatio || 1
       const w = canvas.clientWidth
       const h = canvas.clientHeight
@@ -432,8 +434,8 @@
       updateReadout(colors())
       clear.disabled = !hasData()
       updateStatus()
-      if (dirty) return
-      dirty = true
+      if (framePending) return
+      framePending = true
       requestAnimationFrame(draw)
     }
 
@@ -470,7 +472,6 @@
     })
     setInterval(updateStatus, 1000)
 
-    dirty = false
     refresh()
   }
 
