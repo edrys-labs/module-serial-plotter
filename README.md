@@ -8,8 +8,6 @@ serial port. Everyone in the station room sees the same plot. It is plain files 
 
 ![A radar plot: distances around the sensor from 0° to 132°, the red sweep line at the last angle](screenshot.png)
 
-The module follows the classroom's light or dark theme (the operating system's when opened on its own).
-
 ## Usage
 
 Add this URL to your class (Settings → Modules), in the same station room as the terminal:
