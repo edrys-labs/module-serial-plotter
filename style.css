@@ -93,9 +93,16 @@ main {
   color: var(--edrys-muted);
   pointer-events: none;
 }
+.overlay {
+  flex-direction: column;
+  gap: 6px;
+}
 .overlay p {
   margin: 0;
   max-width: 34em;
+}
+.overlay .hint {
+  font-size: 0.85em;
 }
 .overlay code {
   font-family: var(--edrys-mono);

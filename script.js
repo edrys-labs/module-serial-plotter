@@ -360,15 +360,26 @@
     let framePending = false
     let shownStatus = null
 
+    // Students usually start the plotter through the editor's Execute, so they only get
+    // a plain message; the teacher and the station also get what the station has to run.
     function showEmpty() {
-      empty.replaceChildren()
       const p = document.createElement('p')
-      const command = document.createElement('code')
-      command.textContent = 'serial-plotter.py --emit'
-      const subjectCode = document.createElement('code')
-      subjectCode.textContent = s.execute
-      p.append('No data yet. Run ', command, ' in the station terminal (execute: ', subjectCode, ').')
-      empty.append(p)
+      p.textContent = 'No data yet. The plot starts when the device sends values.'
+      empty.replaceChildren(p)
+      if (Edrys.role === 'teacher' || Edrys.role === 'station') {
+        const hint = document.createElement('p')
+        hint.className = 'hint'
+        const command = document.createElement('code')
+        command.textContent = 'serial-plotter.py --emit'
+        hint.append('The station terminal has to run ', command)
+        if (s.execute !== DEFAULTS.execute) {
+          const subjectCode = document.createElement('code')
+          subjectCode.textContent = s.execute
+          hint.append(' (terminal execute: ', subjectCode, ')')
+        }
+        hint.append('.')
+        empty.append(hint)
+      }
       empty.hidden = false
     }
 
