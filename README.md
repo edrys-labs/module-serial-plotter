@@ -95,12 +95,7 @@ messages. The module sends no messages and keeps no shared state.
 ## Development
 
 Serve the folder with CORS (e.g. `npx http-server --cors`) and add `http://localhost:8080/` to a class next to
-module-pyxtermjs. Without hardware, `docker/arduino/fake-serial.py` in module-pyxtermjs fakes a device:
-
-```bash
-fake-serial.py -t radar -l /tmp/ttyFAKE &
-serial-plotter.py --emit -t radar -p /tmp/ttyFAKE
-```
+module-pyxtermjs.
 
 The end-to-end tests are in
 [edrys-module-tests](https://github.com/edrys-labs/edrys-module-tests) (`modules/module-serial-plotter`).
