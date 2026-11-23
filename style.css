@@ -1,0 +1,113 @@
+/* author `display` rules would otherwise override the hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
+/* series colours, readable on both backgrounds */
+:root {
+  --plot-1: #0b7fab;
+  --plot-2: #d9480f;
+  --plot-3: #9c36b5;
+  --plot-4: #2b8a3e;
+  --plot-5: #b08900;
+  --plot-6: #c92a2a;
+}
+[data-theme='dark'] {
+  --plot-1: #4cc3f0;
+  --plot-2: #ff922b;
+  --plot-3: #da77f2;
+  --plot-4: #69db7c;
+  --plot-5: #ffd43b;
+  --plot-6: #ff6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --plot-1: #4cc3f0;
+    --plot-2: #ff922b;
+    --plot-3: #da77f2;
+    --plot-4: #69db7c;
+    --plot-5: #ffd43b;
+    --plot-6: #ff6b6b;
+  }
+}
+
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+}
+
+#readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: flex-end;
+  min-width: 0;
+  font-family: var(--edrys-mono);
+  font-size: 13px;
+  color: var(--edrys-text);
+}
+#readout .swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  margin-right: 4px;
+}
+#readout .name {
+  color: var(--edrys-muted);
+  margin-right: 4px;
+}
+#clear {
+  margin: 0 0 0 8px;
+  padding: 4px 10px;
+}
+
+main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+#plot {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 18px;
+  text-align: center;
+  color: var(--edrys-muted);
+  pointer-events: none;
+}
+.overlay p {
+  margin: 0;
+  max-width: 34em;
+}
+.overlay code {
+  font-family: var(--edrys-mono);
+}
+
+/* replaced once Edrys is ready; appears only after 0.5s, so fast loads don't flicker */
+.loading {
+  opacity: 0;
+  animation: show-loading 0s 0.5s forwards;
+}
+@keyframes show-loading {
+  to {
+    opacity: 1;
+  }
+}

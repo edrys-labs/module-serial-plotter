@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Serial Plotter</title>
+    <meta
+      name="description"
+      content="Plots the serial data that serial-plotter.py --emit sends through the station's terminal (module-pyxtermjs): a line plot of named values, or a radar of angle and distance. https://github.com/edrys-labs/module-serial-plotter"
+    />
+    <meta name="show-in" content="*" />
+    <meta name="icon" content="mdi-chart-line" />
+    <meta
+      name="module-config"
+      content="{
+        'config': {
+          'execute': { 'type': 'string', 'default': 'execute', 'hint': 'The execute setting of the terminal (module-pyxtermjs stationConfig) whose output holds the samples' },
+          'maxPoints': { 'type': 'number', 'default': 250, 'hint': 'Line plot: the last samples shown per series' },
+          'radarRange': { 'type': 'number', 'hint': 'Radar: the distance of the outer ring; empty fits the data' }
+        }
+      }"
+    />
+
+    <script src="https://edrys-labs.github.io/module/edrys.js"></script>
+    <link rel="stylesheet" href="https://edrys-labs.github.io/module/vendor/water.min.css" />
+    <link rel="stylesheet" href="https://edrys-labs.github.io/module/vendor/open-iconic/css/open-iconic.min.css" />
+    <link rel="stylesheet" href="https://edrys-labs.github.io/module/edrys-module.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header class="edrys-toolbar">
+      <span id="status" class="edrys-pill" role="status">Loading&hellip;</span>
+      <span class="edrys-spacer"></span>
+      <span id="readout" aria-live="off"></span>
+      <button id="clear" title="Clear the plot on this screen" aria-label="Clear the plot on this screen" disabled>
+        <span class="oi" data-glyph="trash" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <main>
+      <canvas id="plot" aria-label="Plot of the serial data"></canvas>
+      <div id="empty" class="overlay">
+        <p class="loading">Loading&hellip;</p>
+      </div>
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
