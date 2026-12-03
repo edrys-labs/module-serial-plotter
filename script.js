@@ -331,13 +331,6 @@
 
   // ---- the page ----
 
-  const STATUS_TEXT = {
-    wait: 'Waiting for data',
-    live: 'Receiving',
-    idle: 'No new data',
-    stopped: 'Plotter stopped',
-  }
-
   function status() {
     if (!data.type) return 'wait'
     if (data.stopped) return 'stopped'
@@ -364,20 +357,20 @@
     // a plain message; the teacher and the station also get what the station has to run.
     function showEmpty() {
       const p = document.createElement('p')
-      p.textContent = 'No data yet. The plot starts when the device sends values.'
+      p.textContent = t('noData')
       empty.replaceChildren(p)
       if (Edrys.role === 'teacher' || Edrys.role === 'station') {
         const hint = document.createElement('p')
         hint.className = 'hint'
         const command = document.createElement('code')
         command.textContent = 'serial-plotter.py --emit'
-        hint.append('The station terminal has to run ', command)
+        let execute = []
         if (s.execute !== DEFAULTS.execute) {
           const subjectCode = document.createElement('code')
           subjectCode.textContent = s.execute
-          hint.append(' (terminal execute: ', subjectCode, ')')
+          execute = fill('execute', { subject: subjectCode })
         }
-        hint.append('.')
+        hint.append(...fill('mustRun', { command, execute }))
         empty.append(hint)
       }
       empty.hidden = false
@@ -388,7 +381,7 @@
       if (now === shownStatus) return
       shownStatus = now
       pill.className = 'edrys-pill' + (now === 'live' ? ' ok' : '')
-      pill.textContent = STATUS_TEXT[now]
+      pill.textContent = t(now)
     }
 
     function updateReadout(c) {
@@ -471,6 +464,16 @@
       if (changed) refresh()
     }, true)
 
+    function translate() {
+      clear.title = t('clear')
+      clear.setAttribute('aria-label', t('clear'))
+      canvas.setAttribute('aria-label', t('plot'))
+      empty.querySelector('.loading')?.replaceChildren(t('loading'))
+      if (!empty.hidden && !empty.querySelector('.loading')) showEmpty()
+      shownStatus = null
+      updateStatus()
+    }
+
     clear.addEventListener('click', () => {
       reset(data.type)
       refresh()
@@ -483,7 +486,9 @@
     })
     setInterval(updateStatus, 1000)
 
+    translate()
     refresh()
+    Edrys.onLanguage?.(translate)
   }
 
   Edrys.onReady(main)

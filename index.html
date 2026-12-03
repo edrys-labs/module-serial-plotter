@@ -8,15 +8,51 @@
       name="description"
       content="Plots the serial data that serial-plotter.py --emit sends through the station's terminal (module-pyxtermjs): a line plot of named values, or a radar of angle and distance. https://github.com/edrys-labs/module-serial-plotter"
     />
+    <meta name="description" lang="de" content="Plottet die seriellen Daten, die serial-plotter.py --emit über das Terminal der Station (module-pyxtermjs) sendet: ein Linienplot benannter Werte oder ein Radar aus Winkel und Entfernung. https://github.com/edrys-labs/module-serial-plotter" />
+    <meta name="description" lang="uk" content="Будує графік послідовних даних, які serial-plotter.py --emit надсилає через термінал станції (module-pyxtermjs): лінійний графік іменованих значень або радар із кута й відстані. https://github.com/edrys-labs/module-serial-plotter" />
+    <meta name="description" lang="ar" content="يرسم البيانات التسلسلية التي يرسلها serial-plotter.py --emit عبر طرفية المحطة (module-pyxtermjs): رسم خطي لقيم مسمّاة، أو رادار من الزاوية والمسافة. https://github.com/edrys-labs/module-serial-plotter" />
+    <meta name="description" lang="es" content="Grafica los datos serie que serial-plotter.py --emit envía por el terminal de la estación (module-pyxtermjs): un gráfico de líneas de valores con nombre o un radar de ángulo y distancia. https://github.com/edrys-labs/module-serial-plotter" />
     <meta name="show-in" content="*" />
     <meta name="icon" content="mdi-chart-line" />
     <meta
       name="module-config"
       content="{
         'config': {
-          'execute': { 'type': 'string', 'default': 'execute', 'hint': 'The execute setting of the terminal (module-pyxtermjs stationConfig) whose output holds the samples' },
-          'maxPoints': { 'type': 'number', 'default': 250, 'hint': 'Line plot: the last samples shown per series' },
-          'radarRange': { 'type': 'number', 'hint': 'Radar: the distance of the outer ring; empty fits the data' }
+          'execute': {
+            'type': 'string',
+            'default': 'execute',
+            'label': { 'en': 'Terminal execute', 'de': 'Terminal-execute', 'uk': 'execute термінала', 'ar': 'execute الطرفية', 'es': 'execute del terminal' },
+            'hint': {
+              'en': 'The execute setting of the terminal (module-pyxtermjs stationConfig) whose output holds the samples',
+              'de': 'Die execute-Einstellung des Terminals (module-pyxtermjs stationConfig), dessen Ausgabe die Messwerte enthält',
+              'uk': 'Параметр execute термінала (module-pyxtermjs stationConfig), у виводі якого є значення',
+              'ar': 'إعداد execute للطرفية (module-pyxtermjs stationConfig) التي يحتوي خرجها على القيم',
+              'es': 'El ajuste execute del terminal (module-pyxtermjs stationConfig) cuya salida contiene las muestras'
+            }
+          },
+          'maxPoints': {
+            'type': 'number',
+            'default': 250,
+            'label': { 'en': 'Max points', 'de': 'Max. Punkte', 'uk': 'Макс. точок', 'ar': 'أقصى عدد للنقاط', 'es': 'Máx. de puntos' },
+            'hint': {
+              'en': 'Line plot: the last samples shown per series',
+              'de': 'Linienplot: die letzten Messwerte, die pro Reihe angezeigt werden',
+              'uk': 'Лінійний графік: скільки останніх значень показано для кожного ряду',
+              'ar': 'الرسم الخطي: آخر القيم المعروضة لكل سلسلة',
+              'es': 'Gráfico de líneas: las últimas muestras que se muestran por serie'
+            }
+          },
+          'radarRange': {
+            'type': 'number',
+            'label': { 'en': 'Radar range', 'de': 'Radar-Reichweite', 'uk': 'Дальність радара', 'ar': 'مدى الرادار', 'es': 'Alcance del radar' },
+            'hint': {
+              'en': 'Radar: the distance of the outer ring; empty fits the data',
+              'de': 'Radar: die Entfernung des äußeren Rings; leer passt sich den Daten an',
+              'uk': 'Радар: відстань зовнішнього кола; порожнє поле підлаштовується під дані',
+              'ar': 'الرادار: مسافة الحلقة الخارجية؛ إذا تُرك فارغًا يتكيف مع البيانات',
+              'es': 'Radar: la distancia del anillo exterior; vacío se ajusta a los datos'
+            }
+          }
         }
       }"
     />
@@ -45,6 +81,7 @@
       </div>
     </main>
 
+    <script src="i18n.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
